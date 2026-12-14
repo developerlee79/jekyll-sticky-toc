@@ -63,6 +63,8 @@ toc: true
 
 The TOC lists the headings in the page content that have an `id` (kramdown adds one to every Markdown heading). Headings that come from the layout are not included.
 
+The plugin writes `assets/jekyll-sticky-toc.css` and `assets/jekyll-sticky-toc.js` to your built site and links them from pages with a TOC (respecting `baseurl`). No inline scripts or styles are added, so a Content Security Policy such as `default-src 'self'` works without `'unsafe-inline'`. Do not put your own files at those two paths. If your site is served from a subpath (for example a GitHub Pages project site), set `baseurl` so the asset links resolve.
+
 To enable TOC for collections by default, see the `target_collection` option in the Configuration section.
 
 Build and run your site:

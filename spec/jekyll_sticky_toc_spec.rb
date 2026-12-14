@@ -74,6 +74,30 @@ RSpec.describe Jekyll::StickyToc do
     expect(toc_links(html).map(&:first)).to eq(%w[one two])
   end
 
+  it "links the plugin stylesheet and script instead of inlining them" do
+    html = build_page("## One\n\n## Two\n")
+
+    expect(html).to include(%(<link rel="stylesheet" href="/assets/jekyll-sticky-toc.css?v=#{Jekyll::StickyToc::VERSION}">))
+    expect(html).to include(%(<script src="/assets/jekyll-sticky-toc.js?v=#{Jekyll::StickyToc::VERSION}"></script>))
+    expect(html).not_to match(/<style|<script data-jtoc-script/)
+  end
+
+  it "writes the plugin stylesheet and script into the site" do
+    assets = build_site("## One\n\n## Two\n") do |dir, _post|
+      %w[css js].map { |ext| File.read(File.join(dir, "_site", "assets", "jekyll-sticky-toc.#{ext}")) }
+    end
+
+    gem_assets = %w[css js].map { |ext| File.read(File.expand_path("../assets/jekyll-sticky-toc.#{ext}", __dir__)) }
+    expect(assets).to eq(gem_assets)
+  end
+
+  it "prefixes asset urls with the site baseurl" do
+    html = build_page("## One\n\n## Two\n", config: { "baseurl" => "/blog/" })
+
+    expect(html).to include(%(href="/blog/assets/jekyll-sticky-toc.css?v=))
+    expect(html).to include(%(src="/blog/assets/jekyll-sticky-toc.js?v=))
+  end
+
   it "escapes heading text in toc links" do
     html = build_page("## a &lt;script&gt;alert(1)&lt;/script&gt;\n\n## b\n")
 

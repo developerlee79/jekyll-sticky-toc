@@ -5,9 +5,6 @@ require "json"
 module Jekyll
   module StickyToc
     class HookInjector
-      CSS_PATH = File.expand_path("../../../assets/jekyll-sticky-toc.css", __dir__)
-      JS_PATH = File.expand_path("../../../assets/jekyll-sticky-toc.js", __dir__)
-
       def self.register
         register_for(:documents)
         register_for(:pages)
@@ -31,7 +28,7 @@ module Jekyll
         toc_html = TocBuilder.new(config: config).build(headings)
         return if toc_html.nil?
 
-        payload = build_payload(config, toc_html)
+        payload = build_payload(document.site, config, toc_html)
         document.output = inject(document.output, payload)
       end
       private_class_method :process
@@ -59,14 +56,12 @@ module Jekyll
       end
       private_class_method :document_collection_label
 
-      def self.build_payload(config, toc_html)
-        css = File.read(CSS_PATH)
-        js = File.read(JS_PATH)
+      def self.build_payload(site, config, toc_html)
         <<~HTML
-          <style data-jtoc-style>#{css}</style>
+          <link rel="stylesheet" href="#{StaticAssets.url(site, StaticAssets::CSS)}">
           #{toc_html}
           <script data-jtoc-config type="application/json">#{JSON.generate(runtime_config_for(config))}</script>
-          <script data-jtoc-script>#{js}</script>
+          <script src="#{StaticAssets.url(site, StaticAssets::JS)}"></script>
         HTML
       end
       private_class_method :build_payload
