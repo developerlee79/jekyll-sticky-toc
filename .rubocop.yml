@@ -32,6 +32,8 @@ Metrics/PerceivedComplexity:
 
 Metrics/BlockLength:
   Max: 35
+  Exclude:
+    - spec/**/*
 
 Metrics/ParameterLists:
   Max: 8

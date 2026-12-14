@@ -8,6 +8,7 @@
   var DEFAULT_WIDTH_RATIO = 15;
   var DEFAULT_HEIGHT_RATIO = 50;
   var DEFAULT_VERTICAL_START = 30;
+  var ACTIVE_OFFSET_PX = 140;
 
   function parseConfig() {
     var configNode = document.querySelector("script[data-jtoc-config]");
@@ -618,43 +619,28 @@
       window.requestAnimationFrame(frameTrack);
     }
 
-    var observer = new IntersectionObserver(
-      function (entries) {
-        var visible = entries
-          .filter(function (entry) {
-            return entry.isIntersecting;
-          })
-          .sort(function (a, b) {
-            return a.boundingClientRect.top - b.boundingClientRect.top;
-          });
-
-        if (visible.length) {
-          setActive(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -65% 0px",
-        threshold: [0.1, 0.4, 0.8]
-      }
-    );
-
-    headings.forEach(function (item) {
-      observer.observe(item.heading);
-    });
-
     function setActiveByHash() {
       var hash = (window.location.hash || "").replace(/^#/, "");
       if (!hash) {
         return;
       }
-      setActive(hash);
+      var id = hash;
+      try {
+        id = decodeURIComponent(hash);
+      } catch (_error) {
+        id = hash;
+      }
+      setActive(id);
     }
 
-    function setActiveByScrollPosition() {
-      var offsetY = 140;
+    function setActiveByScrollPosition(scroller) {
+      var lineTop = ACTIVE_OFFSET_PX;
+      if (scroller) {
+        lineTop += scroller.getBoundingClientRect().top;
+      }
       var current = headings[0];
       headings.forEach(function (item) {
-        if (item.heading.getBoundingClientRect().top <= offsetY) {
+        if (item.heading.getBoundingClientRect().top <= lineTop) {
           current = item;
         }
       });
@@ -674,13 +660,15 @@
     });
 
     window.addEventListener("hashchange", setActiveByHash);
-    window.addEventListener(
-      "scroll",
-      function () {
-        setActiveByScrollPosition();
-      },
-      { passive: true }
-    );
+    function onContentScroll(event) {
+      var target = event.target;
+      if (target !== document && !target.contains(headings[0].heading)) {
+        return;
+      }
+      setActiveByScrollPosition(target === document ? null : target);
+    }
+
+    window.addEventListener("scroll", onContentScroll, { passive: true, capture: true });
 
     window.addEventListener("resize", function () {
       ensureCurrentActiveVisible();
