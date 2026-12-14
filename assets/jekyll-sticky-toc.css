@@ -472,3 +472,10 @@ h6[id] {
     transform: translateY(-6px) rotate(-45deg);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .jtoc-root,
+  .jtoc-root * {
+    transition: none !important;
+  }
+}
