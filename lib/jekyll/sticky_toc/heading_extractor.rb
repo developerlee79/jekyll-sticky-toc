@@ -6,7 +6,7 @@ module Jekyll
   module StickyToc
     class HeadingExtractor
       HEADING_PATTERN = %r{<h([1-6])([^>]*)>(.*?)</h\1>}im.freeze
-      ID_PATTERN = /id=(["'])(.*?)\1/i.freeze
+      ID_PATTERN = /(?:\A|\s)id\s*=\s*(["'])(.*?)\1/i.freeze
 
       def initialize(min_depth:, max_depth:)
         @min_depth = min_depth
@@ -21,14 +21,11 @@ module Jekyll
           level = level_str.to_i
           next unless level.between?(@min_depth, @max_depth)
 
+          id = extract_id(attrs)
           text = normalize_text(inner_html)
-          next if text.empty?
+          next if id.nil? || id.empty? || text.empty?
 
-          headings << {
-            "level" => level,
-            "id" => extract_id(attrs),
-            "text" => text
-          }
+          headings << { "level" => level, "id" => id, "text" => text }
         end
         headings
       end
@@ -39,7 +36,7 @@ module Jekyll
         match = attrs.to_s.match(ID_PATTERN)
         return nil unless match
 
-        match[2].to_s
+        CGI.unescapeHTML(match[2])
       end
 
       def normalize_text(inner_html)

@@ -27,10 +27,7 @@ module Jekyll
         config = Config.resolve(document.site.config)
         return unless eligible?(document, config)
 
-        depth = depth_range(config)
-        rendered_headings = HeadingExtractor.new(**depth).extract(document.output)
-        source_signatures = SourceHeadingExtractor.new(document, **depth).signatures
-        headings = HeadingSync.merge(rendered_headings, source_signatures)
+        headings = HeadingExtractor.new(**depth_range(config)).extract(document.content)
         toc_html = TocBuilder.new(config: config).build(headings)
         return if toc_html.nil?
 

@@ -61,6 +61,8 @@ toc: true
 ---
 ```
 
+The TOC lists the headings in the page content that have an `id` (kramdown adds one to every Markdown heading). Headings that come from the layout are not included.
+
 To enable TOC for collections by default, see the `target_collection` option in the Configuration section.
 
 Build and run your site:
